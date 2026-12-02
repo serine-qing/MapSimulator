@@ -1086,7 +1086,10 @@ class BinaryInput {
     let chars = "";
     let charCount = 0;
     for (let i = 0; i < byteCount; ) {
-      let b = this.readByte();
+      //当作无符号字节处理（等价官方 spine-core 的 readUnsignedByte）：
+      //readByte 返回有符号值，≥0x80 的 UTF-8 首字节会变负数，b>>4 算术右移永远命中不了 12/13/14 分支，
+      //多字节字符会整体掉进 default 被 fromCharCode 回绕成 U+FFxx 乱码（如「叶」→「￥ﾏﾶ」），导致 atlas 查不到 region
+      let b = this.readByte() & 0xff;
       switch (b >> 4) {
         case 12:
         case 13:

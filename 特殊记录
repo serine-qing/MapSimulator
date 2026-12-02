@@ -17,7 +17,7 @@ gems_type: 1 浅色结晶 2 深色结晶
 
 解包：现在敌人的spine在 arknights\refs\arts    boss是15XX开头
 spritepack/icon_enemies.ab 敌人头像
-部分装置spine在 模拟器游戏文件的pkgrps中
+部分装置spine在pkgrps中
 部分装置建模 arts\maps\common
 技能图标（部分装置图标） spritepack\skill_icons_0.ab
 地图tile贴图在arts里面 可能是map开头的资源 大海捞针
