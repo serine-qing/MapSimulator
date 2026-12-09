@@ -26,7 +26,6 @@ class act56side implements Handler{
     if(skill.prefabKey !== "summonbegin" || !skill.blackboard) return;
 
     const { interval, cnt, summon_duration, enemy_key, first_trigger_interval } = skill.blackboard;
-    const firstDelay: number = skill.spCost;   //首放=spCost秒（SP每秒+1从0充能）
     //首召延迟：黑板带first_trigger_interval用它（数据里与duration/interval成组出现的
     //通用属性，如Fire{duration,interval,first}），没有就与循环同为interval
     const firstTick: number = first_trigger_interval ?? interval;
@@ -35,7 +34,7 @@ class act56side implements Handler{
     enemy.countdown.removeCountdown("summonBegin");
     enemy.countdown.addCountdown({
       name: "summonBegin",
-      initCountdown: firstDelay,
+      initCountdown: skill.spCost + 0.2,
       callback: () => {
         if(enemy.isFinished || enemy.isDisappear) return;
         this.startSummonSkill(enemy, interval, cnt, summon_duration, enemy_key, firstTick);

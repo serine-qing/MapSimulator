@@ -179,7 +179,7 @@ const initLabel = (enemy: Enemy) => {
   
   enemyLabels.value.push({
     id: enemy.id,
-    key: enemy.key,
+    key: enemy.enemyData?.waveKey,
     name: enemy.name,
     checkPointLength: enemy.route.checkpoints.length,
     options: enemy.options,

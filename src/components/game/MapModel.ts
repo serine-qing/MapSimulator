@@ -769,6 +769,13 @@ class MapModel{
 
       extraEnemy.waveKey = enemyDbRef.id;
 
+      //深拷贝技能：overwriteData按prefabKey直接写skills[i]，浅拷贝会让所有克隆体
+      //共用基础怪的skills数组，后处理的克隆体（如_end）会把先处理的（如_a）技能覆盖掉
+      //——act56side ex01所有巫师都用上_end的skill就是这个原因
+      if(baseEnemy.skills){
+        extraEnemy.skills = baseEnemy.skills.map((skill: any) => ({...skill}));
+      }
+
       this.overwriteData(extraEnemy, overwrittenData);
 
       enemyDatas.push(extraEnemy);
