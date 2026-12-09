@@ -2031,13 +2031,14 @@ class Enemy extends BattleObject{
     if(Global.gameManager.isSimulate){
       const waveManager = Global.waveManager;
       const enemyData = Global.mapModel.getEnemyData(key);
+      // console.log("spawnExtraEnemy", key, enemyData)
       const enemyParam: EnemyParam = {
         startTime: waveManager.waveSecond,
         fragmentTime: waveManager.waveSecond,
         dontBlockWave: true,
         route: this.route
       }
-
+      
       enemy = waveManager.newEnemy(enemyParam, enemyData);
       enemy.isExtra = true;
       waveManager.enemies.push(enemy);

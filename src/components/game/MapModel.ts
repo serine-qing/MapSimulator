@@ -692,7 +692,6 @@ class MapModel{
     const enemies: EnemyRef[] = [];
     //波次中会出现的魔改后的额外敌人
     const extraEnemies: EnemyRef[] = [];
-
     enemyDbRefs.forEach((enemyRef: EnemyRef) => {
       const prefabKey = enemyRef.overwrittenData?.prefabKey as { m_defined: boolean; m_value: string } | undefined;
       let toAdd: EnemyRef = enemyRef;
@@ -802,8 +801,11 @@ class MapModel{
   }
 
   public getEnemyData(key: string): EnemyData{
-    const find = this.enemyDatas.find(data => data.key === key);
-    return find;
+    //优先按waveKey查：关卡魔改克隆体（useDb:false+prefabKey指向基础怪）的key仍是基础怪id，
+    //waveKey才是克隆体id——召唤黑板等处引用的是克隆体id，按key查必空（act56side ex01召唤崩溃的根因）；
+    //普通怪两者恒相等，waveKey查不到再按key兜底，原行为不变
+    return this.enemyDatas.find(data => data.waveKey === key) ??
+      this.enemyDatas.find(data => data.key === key);
   }
 
   /**获取敌人资源对应的mesh key，将矢量突破boss的id变为可用id，例如8010_mcnist_3改为8010_mcnist */
@@ -1039,7 +1041,8 @@ class MapModel{
             const actionType = AliasHelper(action.actionType, "actionType");
             if(actionType === "SPAWN" && action.hiddenGroup){
               const find = this.hiddenGroups.find(hiddenGroup => hiddenGroup.key === action.hiddenGroup);
-              const enemy = this.enemyDatas.find(enemyData => enemyData.key === action.key);
+              //waveKey优先、key兜底（同getEnemyData）：隐藏分组里放克隆体id时按key查会把undefined推进enemies
+              const enemy = this.getEnemyData(action.key);
               if(find){
                 find.enemies.push(enemy);
               }else{
