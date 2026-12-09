@@ -77,7 +77,7 @@ const emit = defineEmits<{
 }>()
 
 //3级关卡菜单
-let activeEpisode = "act55side";
+let activeEpisode = "act56side";
 
 switch (localStorage.currentLang) {
   case "EN":

@@ -256,6 +256,98 @@ const createCanvasMat = (draw: (ctx: CanvasRenderingContext2D) => void): THREE.M
 
 const testTrenchMat = createCanvasMat(drawTrenchTexture);  //战壕（下沉坑体）
 
+// ============================================================
+// act56side 梦境地块贴图
+// canvas 程序化绘制占位，后续可替换成美术导出的正式资源
+// tile_act56side_dream_road（LOWLAND/MELEE地面）、tile_act56side_dream_wall（HIGHLAND/RANGED高台）
+// 特效=全幅紫色发光铺满整格（不留白）+贴边辉光+四角括架+星芒
+// ============================================================
+
+//四芒星闪光（(cx,cy)中心，r=臂长）
+const tDrawSparkle = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) => {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.quadraticCurveTo(0, 0, 0, r);
+  ctx.quadraticCurveTo(0, 0, -r, 0);
+  ctx.quadraticCurveTo(0, 0, 0, -r);
+  ctx.fill();
+  ctx.restore();
+};
+
+//梦境地块：全幅紫色渐变铺满整格（不留白）+ 贴边内辉光 + 四角括架 + 星芒（俯视）
+const drawDreamTexture = (ctx: CanvasRenderingContext2D) => {
+  const S = TEST_CANVAS_SIZE;
+  const mid = S / 2;
+
+  //全幅渐变底：上亮下深紫，直接铺满整格
+  const base = ctx.createLinearGradient(0, 0, 0, S);
+  base.addColorStop(0, "#ddd6fe");
+  base.addColorStop(0.45, "#a78bfa");
+  base.addColorStop(1, "#7c3aed");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, S, S);
+
+  //梦境氛围：中心向外的亮紫径向光晕
+  const haze = ctx.createRadialGradient(mid, mid, 60, mid, mid, S * 0.7);
+  haze.addColorStop(0, "rgba(237, 233, 254, 0.35)");
+  haze.addColorStop(1, "rgba(167, 139, 250, 0)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, S, S);
+
+  //顶部横向高光带（发光感）
+  const hl = ctx.createLinearGradient(0, 26, 0, 110);
+  hl.addColorStop(0, "rgba(255, 255, 255, 0.5)");
+  hl.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = hl;
+  tRoundRect(ctx, 36, 26, S - 72, 84, 16);
+  ctx.fill();
+
+  //贴边内辉光：亮紫白描边 + shadowBlur，辉光朝格子内部扩散
+  ctx.save();
+  ctx.shadowColor = "rgba(214, 205, 255, 0.95)";
+  ctx.shadowBlur = 28;
+  ctx.strokeStyle = "rgba(243, 240, 255, 0.95)";
+  ctx.lineWidth = 8;
+  tRoundRect(ctx, 8, 8, S - 16, S - 16, 20);
+  ctx.stroke();
+  ctx.restore();
+
+  //四角括架（L形亮框角，贴格子四角）
+  const bl = 72, bi = 20, bt = 11;   //括架臂长/内缩/线宽
+  ctx.strokeStyle = "#f5f3ff";
+  ctx.lineWidth = bt;
+  ctx.lineCap = "round";
+  const corner = (x: number, y: number, sx: number, sy: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x + sx * bi, y + sy * (bi + bl));
+    ctx.lineTo(x + sx * bi, y + sy * bi);
+    ctx.lineTo(x + sx * (bi + bl), y + sy * bi);
+    ctx.stroke();
+  };
+  corner(0, 0, 1, 1);
+  corner(S, 0, -1, 1);
+  corner(0, S, 1, -1);
+  corner(S, S, -1, -1);
+
+  //星芒闪光：只留边角的（右上大、左下点缀），格子中间不放白点
+  tDrawSparkle(ctx, S - 52, 44, 26);
+  tDrawSparkle(ctx, S - 96, 92, 13);
+  tDrawSparkle(ctx, 56, S - 60, 16);
+
+  //飘散的梦境光点
+  const dots = [[64, 70], [S - 130, S - 74], [170, S - 46], [S - 66, 130]];
+  ctx.fillStyle = "rgba(233, 213, 255, 0.85)";
+  for(const [x, y] of dots){
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+};
+
+const dreamMat = createCanvasMat(drawDreamTexture);   //road/wall共用（全幅铺满后无底色差异）
+
 const tileTextures: {[key: string]: TileTexture} = {
   //wall、road、floor、forbidden是高台地面默认的材质，很多tile都会用到
   tile_wall:{
@@ -351,6 +443,14 @@ const tileTextures: {[key: string]: TileTexture} = {
   tile_trench:{
     top: testTrenchMat,
     side: new THREE.MeshBasicMaterial({ color: "#232f38" }),
+  },
+  //act56side：梦境地块（紫色发光特效占位贴图，见上方drawDreamTexture）
+  tile_act56side_dream_road:{
+    top: dreamMat,
+  },
+  tile_act56side_dream_wall:{
+    top: dreamMat,
+    side: darkGray,
   },
 }
 
